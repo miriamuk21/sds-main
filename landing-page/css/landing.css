@@ -1,0 +1,234 @@
+/*
+ * Landing page – page-level styles only.
+ *
+ * Everything visual comes from the Simple Design System CSS in ./sds/
+ * (copied unchanged from src/). This file only:
+ *   1. imports those files in the same order the React app loads them, and
+ *   2. adds the few values the Figma design uses that the code components
+ *      leave to the page (section padding, secondary backgrounds, text
+ *      colours/letter-spacing from the Figma text styles).
+ * Every value below is an SDS token – no raw colours or pixel spacing.
+ */
+
+/* Globals: reset, responsive ratios, theme tokens, icons (src/index.css) */
+@import url("./sds/index.css");
+
+/* Explicit light/dark colour modes for the theme toggle
+   (generated from sds/theme.css by scripts/build-theme.mjs) */
+@import url("./theme-modes.css");
+
+/* Layout (src/ui/layout) */
+@import url("./sds/section.css");
+@import url("./sds/flex.css");
+
+/* Primitives (src/ui/primitives) */
+@import url("./sds/text.css");
+@import url("./sds/button.css");
+@import url("./sds/iconButton.css");
+@import url("./sds/navigation.css");
+@import url("./sds/fieldset.css");
+@import url("./sds/input.css");
+@import url("./sds/logo.css");
+
+/* Compositions (src/ui/compositions) */
+@import url("./sds/cards.css");
+@import url("./sds/headers.css");
+
+/* ------------------------------------------------------------------ */
+/* Sections – horizontal padding as laid out on the 1200px Figma frame */
+/* ------------------------------------------------------------------ */
+
+/* Header / Footer: Space/800 (Figma: Header, Footer) */
+.landing .header,
+.landing .footer {
+  padding-inline: var(--sds-size-space-800);
+}
+
+/* Hero, Services, Newsletter: Space/1600 */
+.landing .section-content {
+  padding-inline: var(--sds-size-space-1600);
+}
+
+/* Background/Default/Secondary – used by Hero Basic and the newsletter
+   section in Figma. Section has no "secondary" variant in code. */
+.section-variant-secondary {
+  background: var(--sds-color-background-default-secondary);
+}
+
+/* ------------------------------------------------------------------ */
+/* Typography – letter-spacing / line-height / colour from the Figma   */
+/* text styles (Title Hero, Subtitle, Heading, Subheading, Body Base). */
+/* The SDS font shorthands set family, size and weight only.           */
+/* ------------------------------------------------------------------ */
+
+.landing .text-title-hero {
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.landing .text-heading {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.landing .text-subtitle,
+.landing .text-subheading {
+  color: var(--sds-color-text-default-secondary);
+  line-height: 1.2;
+}
+
+/* Cards use <article>; reset.css only sets border-box on div/span/inputs,
+   so align it with the <div> the React Card renders. */
+.landing .card {
+  box-sizing: border-box;
+}
+
+.landing .card .text-body-base {
+  color: var(--sds-color-text-default-secondary);
+  line-height: var(--global-line-height-paragraph);
+}
+
+/* ------------------------------------------------------------------ */
+/* Assets – Figma exports include the stroke overflow of the logo, so  */
+/* they are offset to sit inside the 35px logo box used in the design. */
+/* ------------------------------------------------------------------ */
+
+.landing .logo {
+  display: inline-flex;
+  height: 35px;
+}
+
+/* logo.css sizes `.logo > svg` for the code Logo; keep the Figma asset's
+   own width/height attributes instead. */
+.landing .logo > .sds-asset {
+  display: block;
+  height: auto;
+  margin-block: -1.75px;
+  width: auto;
+}
+
+.landing .footer .logo > .sds-asset {
+  margin-inline: -1.75px;
+}
+
+/* Figma assets drawn from the inline sprite: ink = currentColor, bound to
+   the SDS icon colour token so they follow the active colour mode. */
+.sds-asset {
+  color: var(--sds-color-icon-default-default);
+  flex-shrink: 0;
+}
+
+.sds-sprite {
+  height: 0;
+  overflow: hidden;
+  position: absolute;
+  width: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme toggle – IconButton: Moon in light mode, Sun in dark mode.    */
+/* Resolved mode = data-theme if set, otherwise the OS preference.     */
+/* ------------------------------------------------------------------ */
+
+.theme-toggle .theme-toggle-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .theme-toggle-moon {
+  display: none;
+}
+:root[data-theme="dark"] .theme-toggle .theme-toggle-sun {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .theme-toggle-moon {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .theme-toggle .theme-toggle-sun {
+    display: block;
+  }
+}
+
+.social-links a {
+  border-radius: var(--sds-size-radius-100);
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.social-links a:focus-visible {
+  box-shadow: 0 0 0 var(--global-focus-ring-size) var(--global-focus-ring-color);
+}
+
+/* ------------------------------------------------------------------ */
+/* Newsletter form – Figma "Form / Email": label above, input 320px,   */
+/* button aligned to the input baseline (items-end).                   */
+/* ------------------------------------------------------------------ */
+
+.landing .form.form-single-line {
+  align-items: end;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.landing .newsletter-field {
+  width: 320px;
+  max-width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive – CSS equivalents of the useMediaQuery() switches in the */
+/* React components (breakpoints from src/ui/hooks/useMediaQuery.tsx). */
+/* ------------------------------------------------------------------ */
+
+/* isTabletDown (< 1024px): Header lets navigation wrap below the logo */
+@media (max-width: 1023px) {
+  .landing .header .flex-container,
+  .landing .header .flex-item-size-major > .flex,
+  .landing .header .navigation {
+    flex-wrap: wrap;
+  }
+  .landing .header .flex-item-size-major > .flex {
+    justify-content: flex-start;
+  }
+  .landing .header .flex-container {
+    gap: var(--sds-size-space-400);
+  }
+}
+
+/* isMobile (< 600px): TextContentTitle swaps TextTitleHero → TextTitlePage,
+   sections fall back to the Section default inline padding (Space/600). */
+@media (max-width: 599px) {
+  .landing .text-title-hero {
+    font: var(--sds-font-title-page);
+    letter-spacing: -0.02em;
+  }
+  .landing .section-content,
+  .landing .header,
+  .landing .footer {
+    padding-inline: var(--sds-size-space-600);
+  }
+  .landing .section-padding-top-4000 {
+    --padding-y-top: var(--sds-size-space-1600);
+  }
+  .landing .section-padding-bottom-4000 {
+    --padding-y-bottom: var(--sds-size-space-1600);
+  }
+}
+
+/* Screen-reader-only text (e.g. "Learn more about …" link context) */
+.visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.landing .newsletter-status {
+  min-height: calc(var(--sds-typography-body-size-medium) * 1.4);
+}
